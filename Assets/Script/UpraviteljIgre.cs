@@ -28,7 +28,6 @@ public class UpraviteljIgre : MonoBehaviour
 
     public TMP_InputField unosImena;
     public GameObject gumbSpremi;
-
     public AudioSource zvucnikEfekata;
     public AudioClip zvukMrkve;
     public AudioClip zvukPobjede;
