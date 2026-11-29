@@ -28,6 +28,7 @@ public class KonjKretanje : MonoBehaviour
     private float trenutnaBrzina;
     private float vrijemeSkoka = -10f;
     private float zadnjiDodirTla = -10f;
+    private float usporenoDo = 0f;
 
     void Start()
     {
@@ -68,6 +69,11 @@ public class KonjKretanje : MonoBehaviour
     {
         ProvjeriTlo();
 
+        if (naZemlji == false && rb.linearVelocity.y < 0f)
+        {
+            rb.AddForce(Vector3.down * 15f, ForceMode.Acceleration);
+        }
+
         float naprijed = Input.GetAxis("Vertical");
         float okret = Input.GetAxis("Horizontal");
 
@@ -95,7 +101,15 @@ public class KonjKretanje : MonoBehaviour
         if (naprijed > 0.1f)
         {
             trenutnaBrzina = trenutnaBrzina + ubrzanje * Time.fixedDeltaTime;
-            trenutnaBrzina = Mathf.Min(trenutnaBrzina, maksimalnaBrzina);
+
+            float najveca = maksimalnaBrzina;
+
+            if (Time.time < usporenoDo)
+            {
+                najveca = maksimalnaBrzina * 0.5f;
+            }
+
+            trenutnaBrzina = Mathf.Min(trenutnaBrzina, najveca);
         }
         else
         {
@@ -129,7 +143,12 @@ public class KonjKretanje : MonoBehaviour
 
             anim.SetFloat("Vert", ciljanaVrijednost, 0.1f, Time.fixedDeltaTime);
             anim.SetFloat("State", ciljanaVrijednost, 0.1f, Time.fixedDeltaTime);
+
         }
+    }
+    public void Uspori(float sekunde)
+    {
+        usporenoDo = Time.time + sekunde;
     }
 
     void ProvjeriTlo()

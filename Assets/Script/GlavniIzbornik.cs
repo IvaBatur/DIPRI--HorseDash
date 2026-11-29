@@ -13,6 +13,7 @@ public class GlavniIzbornik : MonoBehaviour
 
     public void Igraj()
     {
+        PlayerPrefs.SetInt("TurnirRazina", 0);
         SceneManager.LoadScene(1);
     }
 

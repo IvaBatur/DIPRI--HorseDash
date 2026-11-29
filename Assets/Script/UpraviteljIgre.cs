@@ -39,6 +39,7 @@ public class UpraviteljIgre : MonoBehaviour
     private bool pauzirano = false;
     private float ukupnoTurnira = 0f;
     private bool turnirPotpun = false;
+
     void Awake()
     {
         instanca = this;
@@ -153,9 +154,16 @@ public class UpraviteljIgre : MonoBehaviour
         float vrijeme = vremenskoOgranicenje - preostaloVrijeme;
 
         int mjesto = UpisiNaPopis("Razina" + razina + "_", 3, vrijeme);
-        PlayerPrefs.SetFloat("Turnir_" + razina, vrijeme);
-        PlayerPrefs.SetInt("TurnirMedalja_" + razina, mjesto);
+        int napredak = PlayerPrefs.GetInt("TurnirRazina", -100);
 
+        if (napredak == razina - 1)
+        {
+            PlayerPrefs.SetInt("TurnirRazina", razina);
+        }
+        else
+        {
+            PlayerPrefs.SetInt("TurnirRazina", -100);
+        }
         PrikaziMedalju(mjesto);
 
         string tekst = "Vrijeme prolaska: " + FormatPrecizno(vrijeme) + "\n";
@@ -269,10 +277,7 @@ public class UpraviteljIgre : MonoBehaviour
     string TekstTurnira(int razina)
     {
         ukupnoTurnira = 0f;
-        turnirPotpun = true;
-        int zlato = 0;
-        int srebro = 0;
-        int bronca = 0;
+        turnirPotpun = PlayerPrefs.GetInt("TurnirRazina", -100) == razina;
 
         for (int i = 1; i <= razina; i++)
         {
@@ -284,27 +289,14 @@ public class UpraviteljIgre : MonoBehaviour
             }
 
             ukupnoTurnira = ukupnoTurnira + v;
-            int m = PlayerPrefs.GetInt("TurnirMedalja_" + i, -1);
-
-            if (m == 0)
-            {
-                zlato = zlato + 1;
-            }
-            else if (m == 1)
-            {
-                srebro = srebro + 1;
-            }
-            else if (m == 2)
-            {
-                bronca = bronca + 1;
-            }
         }
+
         if (turnirPotpun == false)
         {
             return "\n\nZa ljestvicu treba odigrati sve razine od poèetka.";
         }
         string t = "\n\nUkupno vrijeme svih razina: " + FormatPrecizno(ukupnoTurnira);
-        t = t + "\nZlato: " + zlato + "   Srebro: " + srebro + "   Bronca: " + bronca;
+
         t = t + "\n\nUpiši ime za ljestvicu:";
 
         return t;
@@ -318,7 +310,7 @@ public class UpraviteljIgre : MonoBehaviour
         {
             ime = "Igraè";
         }
-
+        PlayerPrefs.SetInt("TurnirRazina", -100);
         int mjesto = UpisiNaLjestvicu(ime, ukupnoTurnira);
         PlayerPrefs.Save();
 
@@ -326,6 +318,8 @@ public class UpraviteljIgre : MonoBehaviour
         gumbSpremi.SetActive(false);
 
         tekstLjestvice.text = TekstLjestvice(mjesto);
+        tekstVremena.gameObject.SetActive(false);
+        tekstMrkvi.gameObject.SetActive(false);
         panelPobjeda.SetActive(false);
         panelLjestvica.SetActive(true);
     }
