@@ -112,11 +112,12 @@ public class KonjKretanje : MonoBehaviour
 
         if (anim != null)
         {
-            float unos = Mathf.Abs(naprijed);
+            float stvarnaBrzina = Mathf.Abs(naprijed) * trenutnaBrzina;
             float ciljanaVrijednost = 0f;
-            if (unos > 0.1f)
+
+            if (stvarnaBrzina > 0.2f)
             {
-                ciljanaVrijednost = unos * 1.5f;
+                ciljanaVrijednost = Mathf.Lerp(1f, 1.5f, stvarnaBrzina / maksimalnaBrzina);
             }
 
             anim.SetFloat("Vert", ciljanaVrijednost, 0.1f, Time.fixedDeltaTime);

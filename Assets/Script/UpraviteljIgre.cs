@@ -23,6 +23,11 @@ public class UpraviteljIgre : MonoBehaviour
     public GameObject panelPobjeda;
     public GameObject panelPoraz;
     public GameObject panelPauza;
+    public GameObject panelLjestvica;
+    public TextMeshProUGUI tekstLjestvice;
+
+    public TMP_InputField unosImena;
+    public GameObject gumbSpremi;
 
     public AudioSource zvucnikEfekata;
     public AudioClip zvukMrkve;
@@ -33,6 +38,7 @@ public class UpraviteljIgre : MonoBehaviour
     private float preostaloVrijeme;
     private bool igraGotova = false;
     private bool pauzirano = false;
+    private float ukupnoTurnira = 0f;
 
     void Awake()
     {
@@ -52,6 +58,21 @@ public class UpraviteljIgre : MonoBehaviour
         panelPobjeda.SetActive(false);
         panelPoraz.SetActive(false);
         panelPauza.SetActive(false);
+
+        if (panelLjestvica != null)
+        {
+            panelLjestvica.SetActive(false);
+        }
+
+        if (unosImena != null)
+        {
+            unosImena.gameObject.SetActive(false);
+        }
+
+        if (gumbSpremi != null)
+        {
+            gumbSpremi.SetActive(false);
+        }
 
         AzurirajUI();
     }
@@ -113,6 +134,7 @@ public class UpraviteljIgre : MonoBehaviour
 
         int sljedeciLevel = SceneManager.GetActiveScene().buildIndex + 1;
         int otkljucano = PlayerPrefs.GetInt("OtkljucanaRazina", 1);
+
         if (sljedeciLevel > otkljucano)
         {
             PlayerPrefs.SetInt("OtkljucanaRazina", sljedeciLevel);
@@ -137,12 +159,34 @@ public class UpraviteljIgre : MonoBehaviour
 
         PrikaziMedalju(mjesto);
 
-        string tekst = "Vrijeme: " + FormatVremena(vrijeme);
-        tekst = tekst + "\nNajbolje: " + FormatVremena(PlayerPrefs.GetFloat("Razina" + razina + "_0"));
+        string tekst = "Vrijeme prolaska: " + FormatPrecizno(vrijeme) + "\n";
+
+        for (int i = 0; i < 3; i++)
+        {
+            float v = PlayerPrefs.GetFloat("Razina" + razina + "_" + i, 0f);
+
+            if (v <= 0f)
+            {
+                tekst = tekst + "\n" + (i + 1) + ".  -";
+                continue;
+            }
+
+            tekst = tekst + "\n" + (i + 1) + ".  " + FormatPrecizno(v);
+        }
 
         if (razina == SceneManager.sceneCountInBuildSettings - 1)
         {
             tekst = tekst + TekstTurnira(razina);
+
+            if (unosImena != null)
+            {
+                unosImena.gameObject.SetActive(true);
+            }
+
+            if (gumbSpremi != null)
+            {
+                gumbSpremi.SetActive(true);
+            }
         }
 
         if (tekstPobjede != null)
@@ -225,14 +269,14 @@ public class UpraviteljIgre : MonoBehaviour
 
     string TekstTurnira(int razina)
     {
-        float ukupno = 0f;
+        ukupnoTurnira = 0f;
         int zlato = 0;
         int srebro = 0;
         int bronca = 0;
 
         for (int i = 1; i <= razina; i++)
         {
-            ukupno = ukupno + PlayerPrefs.GetFloat("Turnir_" + i, 0f);
+            ukupnoTurnira = ukupnoTurnira + PlayerPrefs.GetFloat("Turnir_" + i, 0f);
             int m = PlayerPrefs.GetInt("TurnirMedalja_" + i, -1);
 
             if (m == 0)
@@ -249,31 +293,104 @@ public class UpraviteljIgre : MonoBehaviour
             }
         }
 
-        int mjesto = UpisiNaPopis("Ljestvica_", 5, ukupno);
-
-        string t = "\n\nPOBJEDA NA TURNIRU!";
-        t = t + "\nUkupno vrijeme: " + FormatVremena(ukupno);
+        string t = "\n\nUkupno vrijeme svih razina: " + FormatPrecizno(ukupnoTurnira);
         t = t + "\nZlato: " + zlato + "   Srebro: " + srebro + "   Bronca: " + bronca;
-        t = t + "\n\nLJESTVICA";
+        t = t + "\n\nUpiši ime za ljestvicu:";
 
-        for (int i = 0; i < 5; i++)
+        return t;
+    }
+
+    public void SpremiIme()
+    {
+        string ime = unosImena.text;
+
+        if (ime == "")
+        {
+            ime = "Igraè";
+        }
+
+        int mjesto = UpisiNaLjestvicu(ime, ukupnoTurnira);
+        PlayerPrefs.Save();
+
+        unosImena.gameObject.SetActive(false);
+        gumbSpremi.SetActive(false);
+
+        tekstLjestvice.text = TekstLjestvice(mjesto);
+        panelPobjeda.SetActive(false);
+        panelLjestvica.SetActive(true);
+    }
+
+    int UpisiNaLjestvicu(string ime, float vrijeme)
+    {
+        float[] vremena = new float[10];
+        string[] imena = new string[10];
+
+        for (int i = 0; i < 10; i++)
+        {
+            vremena[i] = PlayerPrefs.GetFloat("Ljestvica_" + i, 0f);
+            imena[i] = PlayerPrefs.GetString("LjestvicaIme_" + i, "Igraè");
+        }
+
+        int mjesto = -1;
+
+        for (int i = 0; i < 10; i++)
+        {
+            if (vremena[i] <= 0f || vrijeme < vremena[i])
+            {
+                mjesto = i;
+                break;
+            }
+        }
+
+        if (mjesto == -1)
+        {
+            return -1;
+        }
+
+        for (int i = 9; i > mjesto; i--)
+        {
+            vremena[i] = vremena[i - 1];
+            imena[i] = imena[i - 1];
+        }
+
+        vremena[mjesto] = vrijeme;
+        imena[mjesto] = ime;
+
+        for (int i = 0; i < 10; i++)
+        {
+            PlayerPrefs.SetFloat("Ljestvica_" + i, vremena[i]);
+            PlayerPrefs.SetString("LjestvicaIme_" + i, imena[i]);
+        }
+
+        return mjesto;
+    }
+
+    public static string TekstLjestvice(int novo)
+    {
+        string l = "";
+
+        for (int i = 0; i < 10; i++)
         {
             float v = PlayerPrefs.GetFloat("Ljestvica_" + i, 0f);
 
             if (v <= 0f)
             {
+                l = l + (i + 1) + ".  -\n";
                 continue;
             }
 
-            t = t + "\n" + (i + 1) + ".  " + FormatVremena(v);
+            string ime = PlayerPrefs.GetString("LjestvicaIme_" + i, "Igraè");
+            l = l + (i + 1) + ".  " + ime + "   " + FormatPrecizno(v);
 
-            if (i == mjesto)
+            if (i == novo)
             {
-                t = t + "  <- novo";
+                l = l + "  <- novo";
             }
+
+            l = l + "\n";
         }
 
-        return t;
+        return l;
     }
 
     public static string FormatVremena(float sekunde)
@@ -287,6 +404,14 @@ public class UpraviteljIgre : MonoBehaviour
         }
 
         return min + ":" + sek;
+    }
+
+    public static string FormatPrecizno(float sekunde)
+    {
+        int min = (int)(sekunde / 60);
+        float sek = sekunde - min * 60;
+
+        return min + ":" + sek.ToString("00.00");
     }
 
     public void Poraz(string razlog)
