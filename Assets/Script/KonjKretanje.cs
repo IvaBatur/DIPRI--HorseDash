@@ -71,10 +71,17 @@ public class KonjKretanje : MonoBehaviour
         float naprijed = Input.GetAxis("Vertical");
         float okret = Input.GetAxis("Horizontal");
 
-        if (naprijed > 0 && naZemlji == true)
+        if (naprijed != 0 && naZemlji == true)
         {
+            Vector3 smjerZrake = transform.forward;
+
+            if (naprijed < 0)
+            {
+                smjerZrake = -transform.forward;
+            }
+
             RaycastHit hit;
-            if (Physics.Raycast(transform.position + Vector3.up * 0.8f, transform.forward, out hit, 1.2f,
+            if (Physics.Raycast(transform.position + Vector3.up * 0.8f, smjerZrake, out hit, 1.6f,
                                 ~0, QueryTriggerInteraction.Ignore))
             {
                 if (JeLiPodloga(hit.collider) == false)
