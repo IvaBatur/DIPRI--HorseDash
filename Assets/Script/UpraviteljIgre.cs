@@ -454,7 +454,7 @@ public class UpraviteljIgre : MonoBehaviour
         Time.timeScale = 0f;
     }
 
-    void PustiZvuk(AudioClip zvuk)
+   public void PustiZvuk(AudioClip zvuk)
     {
         if (zvucnikEfekata != null && zvuk != null)
         {

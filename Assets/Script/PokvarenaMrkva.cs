@@ -4,6 +4,7 @@ public class PokvarenaMrkva : MonoBehaviour
 {
     public float brzinaRotacije = 100f;
     public float trajanjeUsporavanja = 5f;
+    public AudioClip zvuk;
 
     void Update()
     {
@@ -17,6 +18,12 @@ public class PokvarenaMrkva : MonoBehaviour
         if (konj != null)
         {
             konj.Uspori(trajanjeUsporavanja);
+
+            if (UpraviteljIgre.instanca != null)
+            {
+                UpraviteljIgre.instanca.PustiZvuk(zvuk);
+            }
+
             Destroy(gameObject);
         }
     }
