@@ -38,7 +38,7 @@ public class UpraviteljIgre : MonoBehaviour
     private bool igraGotova = false;
     private bool pauzirano = false;
     private float ukupnoTurnira = 0f;
-
+    private bool turnirPotpun = false;
     void Awake()
     {
         instanca = this;
@@ -177,12 +177,12 @@ public class UpraviteljIgre : MonoBehaviour
         {
             tekst = tekst + TekstTurnira(razina);
 
-            if (unosImena != null)
+            if (unosImena != null && turnirPotpun == true)
             {
                 unosImena.gameObject.SetActive(true);
             }
 
-            if (gumbSpremi != null)
+            if (gumbSpremi != null && turnirPotpun == true)
             {
                 gumbSpremi.SetActive(true);
             }
@@ -269,13 +269,21 @@ public class UpraviteljIgre : MonoBehaviour
     string TekstTurnira(int razina)
     {
         ukupnoTurnira = 0f;
+        turnirPotpun = true;
         int zlato = 0;
         int srebro = 0;
         int bronca = 0;
 
         for (int i = 1; i <= razina; i++)
         {
-            ukupnoTurnira = ukupnoTurnira + PlayerPrefs.GetFloat("Turnir_" + i, 0f);
+            float v = PlayerPrefs.GetFloat("Turnir_" + i, 0f);
+
+            if (v <= 0f)
+            {
+                turnirPotpun = false;
+            }
+
+            ukupnoTurnira = ukupnoTurnira + v;
             int m = PlayerPrefs.GetInt("TurnirMedalja_" + i, -1);
 
             if (m == 0)
@@ -291,7 +299,10 @@ public class UpraviteljIgre : MonoBehaviour
                 bronca = bronca + 1;
             }
         }
-
+        if (turnirPotpun == false)
+        {
+            return "\n\nZa ljestvicu treba odigrati sve razine od poèetka.";
+        }
         string t = "\n\nUkupno vrijeme svih razina: " + FormatPrecizno(ukupnoTurnira);
         t = t + "\nZlato: " + zlato + "   Srebro: " + srebro + "   Bronca: " + bronca;
         t = t + "\n\nUpiši ime za ljestvicu:";
@@ -379,14 +390,14 @@ public class UpraviteljIgre : MonoBehaviour
             }
 
             string ime = PlayerPrefs.GetString("LjestvicaIme_" + i, "Igraè");
-            l = l + (i + 1) + ".  " + ime + "   " + FormatPrecizno(v);
+            string red = (i + 1) + ".  " + ime + "   " + FormatPrecizno(v);
 
             if (i == novo)
             {
-                l = l + "  <- novo";
+                red = "<color=#FF4040>" + red + "</color>";
             }
 
-            l = l + "\n";
+            l = l + red + "\n";
         }
 
         return l;
