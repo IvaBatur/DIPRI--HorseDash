@@ -154,6 +154,7 @@ public class UpraviteljIgre : MonoBehaviour
         float vrijeme = vremenskoOgranicenje - preostaloVrijeme;
 
         int mjesto = UpisiNaPopis("Razina" + razina + "_", 3, vrijeme);
+        PlayerPrefs.SetFloat("Turnir_" + razina, vrijeme);
         int napredak = PlayerPrefs.GetInt("TurnirRazina", -100);
 
         if (napredak == razina - 1)
@@ -163,6 +164,7 @@ public class UpraviteljIgre : MonoBehaviour
         else
         {
             PlayerPrefs.SetInt("TurnirRazina", -100);
+
         }
         PrikaziMedalju(mjesto);
 
