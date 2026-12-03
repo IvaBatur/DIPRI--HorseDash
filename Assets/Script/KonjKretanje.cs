@@ -29,11 +29,18 @@ public class KonjKretanje : MonoBehaviour
     private float vrijemeSkoka = -10f;
     private float zadnjiDodirTla = -10f;
     private float usporenoDo = 0f;
+    private Vector3 zadnjaPozicija;
+    private float uLokviDo = 0f;
+    private Transform kosti;
+    private float pocetnaY;
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+        zadnjaPozicija = rb.position;
         anim = GetComponent<Animator>();
+        kosti = transform.Find("Horse_001_rig");
+        if (kosti != null) pocetnaY = kosti.localPosition.y;
         trenutnaBrzina = brzina;
 
         if (kostGlave == null && anim != null)
@@ -68,6 +75,11 @@ public class KonjKretanje : MonoBehaviour
     void FixedUpdate()
     {
         ProvjeriTlo();
+        rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
+        rb.angularVelocity = Vector3.zero;
+        Vector3 pomak = rb.position - zadnjaPozicija;
+        float bocno = Vector3.Dot(pomak, transform.right);
+        rb.position = rb.position - transform.right * bocno;
 
         if (naZemlji == false && rb.linearVelocity.y < 0f)
         {
@@ -75,7 +87,8 @@ public class KonjKretanje : MonoBehaviour
         }
 
         float naprijed = Input.GetAxis("Vertical");
-        float okret = Input.GetAxis("Horizontal");
+        float okret = Input.GetAxisRaw("Horizontal");
+
 
         if (naprijed != 0 && naZemlji == true)
         {
@@ -117,6 +130,7 @@ public class KonjKretanje : MonoBehaviour
         }
 
         transform.Rotate(0, okret * brzinaOkretanja * Time.fixedDeltaTime, 0);
+        rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
 
         Vector3 kretanje = transform.forward * naprijed * trenutnaBrzina * Time.fixedDeltaTime;
 
@@ -130,6 +144,7 @@ public class KonjKretanje : MonoBehaviour
         }
 
         rb.MovePosition(rb.position + kretanje);
+        zadnjaPozicija = rb.position + kretanje;
 
         if (anim != null)
         {
@@ -149,6 +164,10 @@ public class KonjKretanje : MonoBehaviour
     public void Uspori(float sekunde)
     {
         usporenoDo = Time.time + sekunde;
+    }
+    public void UpadniULokvu()
+    {
+        uLokviDo = Time.time + 0.1f;
     }
 
     void ProvjeriTlo()
@@ -173,10 +192,19 @@ public class KonjKretanje : MonoBehaviour
 
     void LateUpdate()
     {
+        if (kosti != null)
+        {
+            float ciljY = pocetnaY;
+            if (Time.time < uLokviDo) ciljY = pocetnaY - 0.8f;
+            Vector3 p = kosti.localPosition;
+            p.y = Mathf.Lerp(p.y, ciljY, Time.deltaTime * 8f);
+            kosti.localPosition = p;
+        }
+
         if (kostGlave != null)
         {
             float naprijed = Input.GetAxis("Vertical");
-            float okret = Input.GetAxis("Horizontal");
+            float okret = Input.GetAxisRaw("Horizontal");
 
             float klimanjeX = 0f;
             float rotacijaY = 0f;
@@ -197,6 +225,7 @@ public class KonjKretanje : MonoBehaviour
         }
     }
 
+    
     void OnCollisionStay(Collision collision)
     {
         for (int i = 0; i < collision.contactCount; i++)
