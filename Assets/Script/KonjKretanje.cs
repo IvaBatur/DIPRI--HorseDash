@@ -33,10 +33,12 @@ public class KonjKretanje : MonoBehaviour
     private float uLokviDo = 0f;
     private Transform kosti;
     private float pocetnaY;
+    private float pomakLokve = 0f;
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+        rb.sleepThreshold = 0f;
         zadnjaPozicija = rb.position;
         anim = GetComponent<Animator>();
         kosti = transform.Find("Horse_001_rig");
@@ -194,10 +196,11 @@ public class KonjKretanje : MonoBehaviour
     {
         if (kosti != null)
         {
-            float ciljY = pocetnaY;
-            if (Time.time < uLokviDo) ciljY = pocetnaY - 0.8f;
+            float cilj = 0f;
+            if (Time.time < uLokviDo) cilj = -0.4f;
+            pomakLokve = Mathf.Lerp(pomakLokve, cilj, Time.deltaTime * 8f);
             Vector3 p = kosti.localPosition;
-            p.y = Mathf.Lerp(p.y, ciljY, Time.deltaTime * 8f);
+            p.y = pocetnaY + pomakLokve;
             kosti.localPosition = p;
         }
 
