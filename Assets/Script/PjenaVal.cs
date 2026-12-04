@@ -18,7 +18,7 @@ public class PjenaVal : MonoBehaviour
     void Update()
     {
         float val = Mathf.Sin(Time.time * brzina);
-        transform.position = pocetak + new Vector3(val * pomak, 0f, 0f);
+        transform.position = pocetak + transform.right * val * pomak;
         Color c = boja;
         c.a = boja.a * (0.6f + 0.4f * val);
         rend.material.color = c;
